@@ -2,12 +2,11 @@
   "compilerOptions": {
     "outDir": "./dist/",
     "noImplicitAny": true,
-    "module": "es6",
+    "module": "es2015",
     "target": "es2015",
     "jsx": "react",
     "allowJs": true,
-    "moduleResolution": "node",
-    "esModuleInterop": true,
+    "moduleResolution": "bundler",
     "types": ["@types/chrome", "@types/jest", "node"]
   }
 }
