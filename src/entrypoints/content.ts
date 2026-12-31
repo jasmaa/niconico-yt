@@ -106,8 +106,9 @@ interface CommentView {
       }
     }
 
-    // Stop if no more pages
+    // Stop fetching if no more pages
     if (pageToken === undefined) {
+      numFetchesLeft = 0;
       return;
     }
   }
