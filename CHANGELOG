@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Reduce y overlap in comments
+- Fix repeat fetching comment bug
 
 ## [2.2.6] - 2026-12-31
 
