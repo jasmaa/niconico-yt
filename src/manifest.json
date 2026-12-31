@@ -21,7 +21,7 @@
       }
     }
   },
-  "permissions": ["storage", "tabs"],
+  "permissions": ["storage"],
   "host_permissions": ["*://*.googleapis.com/youtube/v3/commentThreads/*"],
   "externally_connectable": {
     "matches": ["*://*.youtube.com/*"]
