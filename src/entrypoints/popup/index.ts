@@ -4,7 +4,7 @@ import {
   MergeSettingsRequest,
   Message,
 } from "../../messaging";
-import { OpacityLevel, SpeedLevel } from "../../settings";
+import { SizeLevel, OpacityLevel, SpeedLevel } from "../../settings";
 
 const commentOpacityInputEl = document.getElementById(
   "comment-opacity-input"
@@ -18,6 +18,9 @@ const commentVisibleInputOnEl = document.getElementById(
 const commentVisibleInputOffEl = document.getElementById(
   "comment-visible-input-off"
 ) as HTMLInputElement;
+const commentSizeInputEl = document.getElementById(
+  "comment-size-input"
+) as HTMLSelectElement;
 
 // TODO: replace callbacks with promises
 
@@ -69,6 +72,18 @@ commentSpeedInputEl.addEventListener("change", async (e) => {
   chrome.runtime.sendMessage(req);
 });
 
+commentSizeInputEl.addEventListener("change", async (e) => {
+  const req: MergeSettingsRequest = {
+    id: Message.MERGE_SETTINGS,
+    args: {
+      settings: {
+        commentSize: (e.target as HTMLInputElement).value as SizeLevel,
+      },
+    },
+  };
+  chrome.runtime.sendMessage(req);
+});
+
 (async () => {
   const req: GetSettingsRequest = {
     id: Message.GET_SETTINGS,
@@ -79,5 +94,6 @@ commentSpeedInputEl.addEventListener("change", async (e) => {
     commentVisibleInputOffEl.checked = !settings.commentsVisible;
     commentOpacityInputEl.value = settings.commentOpacity;
     commentSpeedInputEl.value = settings.commentSpeed;
+    commentSizeInputEl.value = settings.commentSize;
   });
 })();

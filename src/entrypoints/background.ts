@@ -6,7 +6,7 @@ import {
   Message,
   SetSettingsRequest,
 } from "../messaging";
-import { Settings, OpacityLevel, SpeedLevel } from "../settings";
+import { Settings, OpacityLevel, SpeedLevel, SizeLevel } from "../settings";
 import { fetchComments } from "../youtube";
 
 const API_KEY = process.env.API_KEY!;
@@ -15,6 +15,7 @@ const DEFAULT_SETTINGS: Settings = {
   commentsVisible: true,
   commentOpacity: OpacityLevel.HIGH,
   commentSpeed: SpeedLevel.HIGH,
+  commentSize: SizeLevel.MEDIUM,
 };
 
 let settings: Settings;
