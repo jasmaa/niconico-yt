@@ -5,7 +5,7 @@ import {
   Message,
   SetSettingsRequest,
 } from "../messaging";
-import { Settings } from "../settings";
+import { SizeLevel, OpacityLevel, Settings, SpeedLevel } from "../settings";
 import { TimePartitionedLookup } from "../timePartitionedLookup";
 import { getIsVideoUrl, getVideoId, parseVideoTimestamps } from "../youtube";
 
@@ -17,7 +17,6 @@ interface CommentView {
 }
 
 (async () => {
-  const FONT_SIZE = 30;
   const COMMENT_TEXT_MAX_LENGTH = 200;
   const CANVAS_ID = "niconico-yt-canvas";
   const MAX_NUM_FETCHES = 10;
@@ -150,7 +149,7 @@ interface CommentView {
         ctx.fillStyle = "white";
         ctx.lineWidth = 3;
         ctx.lineCap = "round";
-        ctx.font = `${FONT_SIZE}px Arial`;
+        ctx.font = "30px Arial";
       });
       resizeObserver.observe(container);
     }
@@ -240,13 +239,13 @@ interface CommentView {
     lastTime = currentTime;
 
     switch (settings.commentOpacity) {
-      case "high":
+      case OpacityLevel.HIGH:
         ctx.globalAlpha = 1;
         break;
-      case "medium":
+      case OpacityLevel.MEDIUM:
         ctx.globalAlpha = 0.6;
         break;
-      case "low":
+      case OpacityLevel.LOW:
         ctx.globalAlpha = 0.3;
         break;
     }
@@ -261,25 +260,45 @@ interface CommentView {
     for (const comment of timedComments) {
       let speed = 200;
       switch (settings.commentSpeed) {
-        case "high":
+        case SpeedLevel.HIGH:
           speed = 400;
           break;
-        case "medium":
+        case SpeedLevel.MEDIUM:
           speed = 200;
           break;
-        case "low":
+        case SpeedLevel.LOW:
           speed = 100;
           break;
       }
+
+      let fontSize = 30;
+      let lineWidth = 3;
+      switch (settings.commentSize) {
+        case SizeLevel.LARGE:
+          fontSize = 40;
+          lineWidth = 4;
+          break;
+        case SizeLevel.MEDIUM:
+          fontSize = 30;
+          lineWidth = 3;
+          break;
+        case SizeLevel.SMALL:
+          fontSize = 20;
+          lineWidth = 2;
+          break;
+      }
+      ctx.font = `${fontSize}px Arial`;
+      ctx.lineWidth = lineWidth;
+
       const x = canvas.width / 2 + speed * (comment.time - currentTime);
       const yJitter =
         Y_JITTER_RANGE * comment.displayEntropy - Y_JITTER_RANGE / 2;
       const y =
-        (canvas.height - FONT_SIZE) * (comment.lane / NUM_LANES) +
-        FONT_SIZE +
+        (canvas.height - fontSize) * (comment.lane / NUM_LANES) +
+        fontSize +
         yJitter;
 
-      if (x + comment.text.length * FONT_SIZE > -20 || x < canvas.width + 20) {
+      if (x + comment.text.length * fontSize > -20 || x < canvas.width + 20) {
         ctx.strokeText(comment.text, x, y);
         ctx.fillText(comment.text, x, y);
       }
