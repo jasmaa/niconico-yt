@@ -13,6 +13,7 @@ interface CommentView {
   text: string;
   time: number;
   displayEntropy: number;
+  lane: number;
 }
 
 (async () => {
@@ -21,6 +22,9 @@ interface CommentView {
   const CANVAS_ID = "niconico-yt-canvas";
   const MAX_NUM_FETCHES = 10;
   const CANVAS_SCALE = 1;
+  const NUM_LANES = 20;
+  const LANE_INTERVAL_SEC = 10;
+  const Y_JITTER_RANGE = 10;
 
   let numFetchesLeft = MAX_NUM_FETCHES;
   let videoStream: any;
@@ -35,7 +39,8 @@ interface CommentView {
   let pageToken: string | undefined;
   let currentRawUrl = window.location.href;
 
-  const comments = new TimePartitionedLookup<CommentView>(1, 20);
+  const commentsLookup = new TimePartitionedLookup<CommentView>(1, 20);
+  const availableLanesLookup = new Map<number, Array<number>>();
 
   async function updateComments() {
     if (!videoId || !canvas) {
@@ -70,12 +75,33 @@ interface CommentView {
       if (commentText.length <= COMMENT_TEXT_MAX_LENGTH) {
         const videoTimestamps = parseVideoTimestamps(commentText);
         for (const videoTimestamp of videoTimestamps) {
+          // Find available lane
+          const lanesLookupIdx =
+            Math.floor(videoTimestamp / LANE_INTERVAL_SEC) * LANE_INTERVAL_SEC;
+          if (!availableLanesLookup.has(lanesLookupIdx)) {
+            const lanes = Array.from({ length: NUM_LANES }, (_, i) => i);
+            availableLanesLookup.set(lanesLookupIdx, lanes);
+          }
+          const availableLanes = availableLanesLookup.get(lanesLookupIdx)!;
+          // Choose from available lanes randomly. Fallback to any random lane if
+          // no available lanes left.
+          let lane = Math.floor(Math.random() * NUM_LANES);
+          if (availableLanes.length > 0) {
+            const laneIdx = Math.floor(Math.random() * availableLanes.length);
+            lane = availableLanes.splice(laneIdx, 1)[0];
+          }
+
+          // Generate entropy value
+          const displayEntropy = Math.random();
+
+          // Create and insert comment into lookup
           const comment: CommentView = {
             text: commentText,
             time: videoTimestamp,
-            displayEntropy: Math.random(),
+            displayEntropy,
+            lane,
           };
-          comments.put(videoTimestamp, comment);
+          commentsLookup.put(videoTimestamp, comment);
         }
       }
     }
@@ -143,7 +169,7 @@ interface CommentView {
 
     numFetchesLeft = MAX_NUM_FETCHES;
     pageToken = undefined;
-    comments.clear();
+    commentsLookup.clear();
     updateComments();
     console.log("Video initialized!");
   }
@@ -230,7 +256,7 @@ interface CommentView {
       return;
     }
 
-    const timedComments = comments.get(currentTime);
+    const timedComments = commentsLookup.get(currentTime);
     for (const comment of timedComments) {
       let speed = 200;
       switch (settings.commentSpeed) {
@@ -245,8 +271,12 @@ interface CommentView {
           break;
       }
       const x = canvas.width / 2 + speed * (comment.time - currentTime);
+      const yJitter =
+        Y_JITTER_RANGE * comment.displayEntropy - Y_JITTER_RANGE / 2;
       const y =
-        (canvas.height - FONT_SIZE) * comment.displayEntropy + FONT_SIZE;
+        (canvas.height - FONT_SIZE) * (comment.lane / NUM_LANES) +
+        FONT_SIZE +
+        yJitter;
 
       if (x + comment.text.length * FONT_SIZE > -20 || x < canvas.width + 20) {
         ctx.strokeText(comment.text, x, y);
