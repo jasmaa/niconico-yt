@@ -11,7 +11,7 @@ export interface FetchCommentsRequest {
   id: Message.FETCH_COMMENTS;
   args: {
     videoId: string;
-    pageToken: string;
+    pageToken?: string;
   };
 }
 

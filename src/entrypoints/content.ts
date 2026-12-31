@@ -32,7 +32,7 @@ interface CommentView {
   let settings: Settings;
 
   let videoId: string;
-  let pageToken: string = null;
+  let pageToken: string | undefined;
   let currentRawUrl = window.location.href;
 
   const comments = new TimePartitionedLookup<CommentView>(1, 20);
@@ -43,10 +43,6 @@ interface CommentView {
     }
 
     if (numFetchesLeft <= 0) {
-      return;
-    }
-
-    if (pageToken === undefined) {
       return;
     }
 
@@ -69,6 +65,7 @@ interface CommentView {
 
     pageToken = res.nextPageToken;
 
+    // Process and insert comments into lookup
     for (const commentText of res.commentTexts) {
       if (commentText.length <= COMMENT_TEXT_MAX_LENGTH) {
         const videoTimestamps = parseVideoTimestamps(commentText);
@@ -81,6 +78,11 @@ interface CommentView {
           comments.put(videoTimestamp, comment);
         }
       }
+    }
+
+    // Stop if no more pages
+    if (pageToken === undefined) {
+      return;
     }
   }
 
@@ -106,7 +108,11 @@ interface CommentView {
 
       container.appendChild(canvas);
 
-      ctx = canvas.getContext("2d");
+      const candidateCtx = canvas.getContext("2d");
+      if (!candidateCtx) {
+        return;
+      }
+      ctx = candidateCtx;
 
       // Resize canvas
       const resizeObserver = new ResizeObserver((entries) => {
@@ -129,14 +135,14 @@ interface CommentView {
       return;
     }
 
-    videoId = getVideoId(url);
-
-    if (!videoId) {
+    const candidateVideoId = getVideoId(url);
+    if (!candidateVideoId) {
       return;
     }
+    videoId = candidateVideoId;
 
     numFetchesLeft = MAX_NUM_FETCHES;
-    pageToken = null;
+    pageToken = undefined;
     comments.clear();
     updateComments();
     console.log("Video initialized!");
@@ -149,14 +155,18 @@ interface CommentView {
     if (!getIsVideoUrl(url)) {
       return;
     }
+
     videoStream = document.getElementsByClassName("video-stream")[0];
     if (!videoStream) {
       return;
     }
-    player = document.getElementById("movie_player");
-    if (!player) {
+
+    const candidatePlayer = document.getElementById("movie_player");
+    if (!candidatePlayer) {
       return;
     }
+    player = candidatePlayer;
+
     initDom();
     initDomObserver.disconnect();
     console.log("DOM initialized!");

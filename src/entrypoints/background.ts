@@ -9,7 +9,7 @@ import {
 import { Settings, OpacityLevel, SpeedLevel } from "../settings";
 import { fetchComments } from "../youtube";
 
-const API_KEY = process.env.API_KEY;
+const API_KEY = process.env.API_KEY!;
 
 const DEFAULT_SETTINGS: Settings = {
   commentsVisible: true,
@@ -31,7 +31,11 @@ function syncSettings() {
   };
   chrome.tabs.query({}, (tabs) => {
     for (let i = 0; i < tabs.length; i++) {
-      chrome.tabs.sendMessage(tabs[i].id, req);
+      const tabId = tabs[i].id;
+      if (!tabId) {
+        return;
+      }
+      chrome.tabs.sendMessage(tabId, req);
     }
   });
   chrome.storage.local.set({

@@ -66,7 +66,7 @@ export interface Comment {
 export async function fetchComments(
   key: string,
   videoId: string,
-  pageToken: string
+  pageToken?: string
 ): Promise<FetchCommentsResponse> {
   const url = new URL("https://www.googleapis.com/youtube/v3/commentThreads");
   url.searchParams.append("key", key);
