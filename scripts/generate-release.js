@@ -30,7 +30,7 @@ console.log(`Generating release ${version}...`);
 console.log(`Generating release bundle...`);
 const distOutputPath = path.join(releaseDir, `niconico-yt-${version}.zip`);
 const distOutput = fs.createWriteStream(distOutputPath);
-const distArchive = archiver("zip");
+const distArchive = new archiver.ZipArchive();
 distArchive.pipe(distOutput);
 distArchive.directory("dist", false);
 distArchive.finalize();
@@ -42,7 +42,7 @@ const sourceOutputPath = path.join(
   `niconico-yt-${version}-source.zip`
 );
 const sourceOutput = fs.createWriteStream(sourceOutputPath);
-const sourceArchive = archiver("zip");
+const sourceArchive = new archiver.ZipArchive();
 sourceArchive.pipe(sourceOutput);
 for (const filePath of [
   "jest.config.js",
