@@ -151,7 +151,7 @@ interface CommentView {
         ctx.lineCap = "round";
         ctx.font = "30px Arial";
       });
-      resizeObserver.observe(container);
+      resizeObserver.observe(player);
     }
   }
 
@@ -258,39 +258,40 @@ interface CommentView {
 
     const timedComments = commentsLookup.get(currentTime);
     for (const comment of timedComments) {
-      let speed = 200;
+      let speedMultiplier = 2;
       switch (settings.commentSpeed) {
         case SpeedLevel.HIGH:
-          speed = 400;
+          speedMultiplier = 4;
           break;
         case SpeedLevel.MEDIUM:
-          speed = 200;
+          speedMultiplier = 2;
           break;
         case SpeedLevel.LOW:
-          speed = 100;
+          speedMultiplier = 1;
           break;
       }
 
-      let fontSize = 30;
-      let lineWidth = 3;
+      let fontSizeMultiplier = 3;
       switch (settings.commentSize) {
         case SizeLevel.LARGE:
-          fontSize = 40;
-          lineWidth = 4;
+          fontSizeMultiplier = 4;
           break;
         case SizeLevel.MEDIUM:
-          fontSize = 30;
-          lineWidth = 3;
+          fontSizeMultiplier = 3;
           break;
         case SizeLevel.SMALL:
-          fontSize = 20;
-          lineWidth = 2;
+          fontSizeMultiplier = 2;
           break;
       }
+
+      const fontSize = Math.floor(canvas.clientWidth / 80) * fontSizeMultiplier;
+      const lineWidth = Math.floor(fontSize / 10);
+
       ctx.font = `${fontSize}px Arial`;
       ctx.lineWidth = lineWidth;
 
-      const x = canvas.width / 2 + speed * (comment.time - currentTime);
+      const speed = (canvas.clientWidth / 8) * speedMultiplier;
+      const x = canvas.clientWidth / 2 + speed * (comment.time - currentTime);
       const yJitter =
         Y_JITTER_RANGE * comment.displayEntropy - Y_JITTER_RANGE / 2;
       const y =
